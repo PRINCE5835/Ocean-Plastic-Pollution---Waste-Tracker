@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ocean Plastic Pollution & Waste Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a1a2e;
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      color: #0f3460;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #555;
+      font-size: 1.05rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    }
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      color: #16213e;
+      border-left: 4px solid #0f3460;
+      padding-left: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      color: #333;
+    }
+    .form-group input {
+      padding: 10px 12px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.2s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #0f3460;
+    }
+    .btn {
+      grid-column: 1 / -1;
+      padding: 12px 0;
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+    .btn:hover { background: #1a5276; }
+    .btn:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+    .result-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .risk-badge {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .risk-badge.high { background: #e74c3c; color: #fff; }
+    .risk-badge.low  { background: #27ae60; color: #fff; }
+    .confidence-text {
+      font-size: 0.95rem;
+      color: #555;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+    .loading {
+      text-align: center;
+      color: #888;
+      padding: 10px 0;
+    }
+    .trend-source {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #777;
+      text-align: center;
+    }
+    footer {
+      text-align: center;
+      color: #999;
+      font-size: 0.85rem;
+      margin-top: 30px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ocean Plastic Pollution & Waste Tracker</h1>
+      <p>Assess regional pollution risk using machine learning &amp; visualize waste trends</p>
+    </header>
+
+    <!-- Input Form -->
+    <div class="card">
+      <h2>Check a Region's Profile</h2>
+      <form id="riskForm" class="form-grid">
+        <div class="form-group">
+          <label for="coastal_population">Coastal Population (people)</label>
+          <input type="number" id="coastal_population" value="12000000" required>
+        </div>
+        <div class="form-group">
+          <label for="gdp_per_capita">GDP per Capita (USD)</label>
+          <input type="number" id="gdp_per_capita" value="8000" required>
+        </div>
+        <div class="form-group">
+          <label for="mismanaged_waste_rate">Mismanaged Waste Rate (0 – 1)</label>
+          <input type="number" id="mismanaged_waste_rate" value="0.55" step="0.01" min="0" max="1" required>
+        </div>
+        <div class="form-group">
+          <label for="plastic_waste_kg_per_day">Plastic Waste per Day (kg/person)</label>
+          <input type="number" id="plastic_waste_kg_per_day" value="0.15" step="0.001" required>
+        </div>
+        <button type="submit" class="btn" id="submitBtn">Check Risk Level</button>
+      </form>
+    </div>
+
+    <!-- Risk Result -->
+    <div class="card" id="resultCard" style="display:none;">
+      <h2>ML Risk Assessment Result</h2>
+      <div class="result-box" id="resultContent"></div>
+    </div>
+
+    <!-- Trends Chart -->
+    <div class="card">
+      <h2>Regional Plastic Waste Trends (Recycled vs Mismanaged)</h2>
+      <div class="chart-wrapper">
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="trend-source">Data source: synthetic trend data for demonstration</div>
+    </div>
+
+    <footer>
+      Built as a beginner full-stack ML project &mdash; Ocean Plastic Pollution &amp; Waste Tracker
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    // ---------- RISK PREDICTION ----------
+    const form = document.getElementById("riskForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultContent = document.getElementById("resultContent");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Checking...";
+
+      const payload = {
+        coastal_population: parseFloat(document.getElementById("coastal_population").value),
+        gdp_per_capita: parseFloat(document.getElementById("gdp_per_capita").value),
+        mismanaged_waste_rate: parseFloat(document.getElementById("mismanaged_waste_rate").value),
+        plastic_waste_kg_per_day: parseFloat(document.getElementById("plastic_waste_kg_per_day").value)
+      };
+
+      try {
+        const res = await fetch(API_BASE + "/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const isHigh = data.risk === "High Risk";
+        resultContent.innerHTML = `
+          <span class="risk-badge ${isHigh ? 'high' : 'low'}">${data.risk}</span>
+          <span class="confidence-text">Confidence: ${(data.confidence * 100).toFixed(1)}%</span>
+        `;
+        resultCard.style.display = "block";
+      } catch (err) {
+        resultContent.innerHTML = `<span style="color:#e74c3c;">Error contacting server: ${err.message}</span>`;
+        resultCard.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Check Risk Level";
+      }
+    });
+
+    // ---------- TRENDS CHART (Chart.js) ----------
+    async function loadTrends() {
+      try {
+        const res = await fetch(API_BASE + "/trends");
+        const data = await res.json();
+
+        const ctx = document.getElementById("trendChart").getContext("2d");
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: data.years,
+            datasets: [
+              {
+                label: "Recycled Waste (million tonnes)",
+                data: data.recycled_waste,
+                backgroundColor: "rgba(39, 174, 96, 0.75)",
+                borderColor: "#27ae60",
+                borderWidth: 2
+              },
+              {
+                label: "Mismanaged Waste (million tonnes)",
+                data: data.mismanaged_waste,
+                backgroundColor: "rgba(231, 76, 60, 0.75)",
+                borderColor: "#e74c3c",
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "top" },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: "Million Tonnes" }
+              },
+              x: {
+                title: { display: true, text: "Year" }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        document.querySelector(".chart-wrapper").innerHTML =
+          `<p style="color:#e74c3c;text-align:center;">Could not load chart: ${err.message}</p>`;
+      }
+    }
+
+    loadTrends();
+  </script>
+</body>
+</html>
