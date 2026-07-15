@@ -145,7 +145,7 @@ No JavaScript frameworks or wrapper libraries — just plain `fetch` calls and a
 
 ---
 
-## How to Run (Full Stack)
+## How to Run (Full Stack — Local)
 
 ```bash
 # Step 1: Generate the dataset
@@ -155,14 +155,39 @@ python dataset/generate_dataset.py
 python model/train_model.py
 
 # Step 3: Install dependencies
-pip install fastapi uvicorn joblib scikit-learn pandas pydantic
+pip install -r requirements.txt
 
 # Step 4: Start the backend
 uvicorn backend.app:app --reload
 
 # Step 5: Open the frontend
-# Simply open frontend/index.html in your browser
+# Visit http://127.0.0.1:8000 in your browser (the backend serves the frontend)
 ```
+
+---
+
+## Deploy to Render (Free)
+
+This project is configured for one-click deployment on [Render](https://render.com).
+
+### Automatic Deploy (render.yaml)
+
+1. Push this repo to GitHub.
+2. In the Render dashboard, click **New Blueprint** and connect your GitHub repo.
+3. Render reads `render.yaml` and automatically creates the web service.
+4. Wait ~3 minutes and your app is live.
+
+### Manual Deploy
+
+1. Push this repo to GitHub.
+2. In Render, click **New Web Service** and connect your GitHub repo.
+3. Set:
+   - **Runtime:** Python
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn backend.app:app --host 0.0.0.0 --port $PORT`
+4. Choose the **Free** plan and click **Create Web Service**.
+
+After deployment, Render gives you a public URL like `https://ocean-plastic-tracker.onrender.com` — open it in any browser to use the app.
 
 ---
 
@@ -185,7 +210,7 @@ uvicorn backend.app:app --reload
 
 - This project is designed for **educational / demonstration purposes**. The dataset is synthetic and the model is trained on simple heuristic labels.
 - For production use, replace the synthetic dataset with real-world data from sources like [Our World in Data](https://ourworldindata.org/plastic-pollution) or Kaggle.
-- The frontend expects the backend to be running on `http://127.0.0.1:8000`. Update the `API_BASE` constant in `index.html` if the backend runs on a different URL.
+- The frontend uses relative API paths (no hardcoded host), so it works both locally and on Render without changes.
 
 ---
 
