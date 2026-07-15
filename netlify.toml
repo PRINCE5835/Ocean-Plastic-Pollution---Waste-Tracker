@@ -4,12 +4,12 @@
 
 [[redirects]]
   from = "/predict"
-  to = "https://YOUR_RENDER_URL.onrender.com/predict"
+  to = "https://ocean-plastic-tracker-api.onrender.com/predict"
   status = 200
   force = true
 
 [[redirects]]
   from = "/trends"
-  to = "https://YOUR_RENDER_URL.onrender.com/trends"
+  to = "https://ocean-plastic-tracker-api.onrender.com/trends"
   status = 200
   force = true
