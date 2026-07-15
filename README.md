@@ -161,33 +161,86 @@ pip install -r requirements.txt
 uvicorn backend.app:app --reload
 
 # Step 5: Open the frontend
-# Visit http://127.0.0.1:8000 in your browser (the backend serves the frontend)
+# Open frontend/index.html directly in your browser (file:// or http://127.0.0.1:5500)
+# API calls go to http://127.0.0.1:8000
 ```
 
 ---
 
-## Deploy to Render (Free)
+## Deploy: Backend on Render + Frontend on Netlify
 
-This project is configured for one-click deployment on [Render](https://render.com).
+The backend (FastAPI API) deploys on **Render**. The frontend (static HTML/JS) deploys on **Netlify**.
+A `netlify.toml` file proxies API calls from Netlify to Render so there are no CORS issues.
 
-### Automatic Deploy (render.yaml)
+---
 
-1. Push this repo to GitHub.
-2. In the Render dashboard, click **New Blueprint** and connect your GitHub repo.
-3. Render reads `render.yaml` and automatically creates the web service.
-4. Wait ~3 minutes and your app is live.
-
-### Manual Deploy
+### Step 1 — Deploy Backend to Render
 
 1. Push this repo to GitHub.
-2. In Render, click **New Web Service** and connect your GitHub repo.
-3. Set:
-   - **Runtime:** Python
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `uvicorn backend.app:app --host 0.0.0.0 --port $PORT`
-4. Choose the **Free** plan and click **Create Web Service**.
+2. Go to **https://dashboard.render.com** → **New +** → **Web Service**.
+3. Connect your GitHub repo and enter:
 
-After deployment, Render gives you a public URL like `https://ocean-plastic-tracker.onrender.com` — open it in any browser to use the app.
+   | Field | Value |
+   |---|---|
+   | **Name** | `ocean-plastic-tracker-api` |
+   | **Runtime** | `Python` |
+   | **Build Command** | `pip install -r requirements.txt` |
+   | **Start Command** | `uvicorn backend.app:app --host 0.0.0.0 --port $PORT` |
+   | **Plan** | **Free** |
+
+4. Click **Create Web Service** and wait ~3 minutes.
+5. Copy your Render URL, e.g. `https://ocean-plastic-tracker-api.onrender.com`.
+
+---
+
+### Step 2 — Update netlify.toml with Your Render URL
+
+Edit `netlify.toml` and replace `YOUR_RENDER_URL` with your actual Render URL:
+
+```toml
+[[redirects]]
+  from = "/predict"
+  to = "https://ocean-plastic-tracker-api.onrender.com/predict"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/trends"
+  to = "https://ocean-plastic-tracker-api.onrender.com/trends"
+  status = 200
+  force = true
+```
+
+Then commit and push the change:
+
+```bash
+git add netlify.toml
+git commit -m "Set Render backend URL"
+git push
+```
+
+---
+
+### Step 3 — Deploy Frontend to Netlify
+
+1. Go to **https://app.netlify.com** → **Add new site** → **Import an existing project**.
+2. Connect your GitHub repo and select it.
+3. Leave **Build command** empty and **Publish directory** as `frontend/`.
+4. Click **Deploy site**.
+
+After ~1 minute, Netlify gives you a URL like `https://ocean-plastic-tracker.netlify.app` — open it in your browser.
+
+The frontend calls `/predict` and `/trends` via relative paths. Netlify proxies these requests to your Render backend automatically.
+
+---
+
+### How It Works (Request Flow)
+
+```
+Browser → netlify.app/               → serves frontend/index.html
+Browser → netlify.app/predict        → netlify.toml proxies → render.com/predict
+Browser → netlify.app/trends         → netlify.toml proxies → render.com/trends
+```
 
 ---
 
@@ -210,7 +263,7 @@ After deployment, Render gives you a public URL like `https://ocean-plastic-trac
 
 - This project is designed for **educational / demonstration purposes**. The dataset is synthetic and the model is trained on simple heuristic labels.
 - For production use, replace the synthetic dataset with real-world data from sources like [Our World in Data](https://ourworldindata.org/plastic-pollution) or Kaggle.
-- The frontend uses relative API paths (no hardcoded host), so it works both locally and on Render without changes.
+- Locally: frontend uses `API_BASE = ""` → calls go to `localhost:8000`. On Netlify: same empty `API_BASE` but Netlify proxies `/predict` and `/trends` to Render.
 
 ---
 

@@ -1,0 +1,15 @@
+# Netlify config — proxies API calls to your Render backend
+# After deploying Render, replace YOUR_RENDER_URL below with
+# your actual Render URL, e.g. https://ocean-plastic-tracker.onrender.com
+
+[[redirects]]
+  from = "/predict"
+  to = "https://YOUR_RENDER_URL.onrender.com/predict"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/trends"
+  to = "https://YOUR_RENDER_URL.onrender.com/trends"
+  status = 200
+  force = true

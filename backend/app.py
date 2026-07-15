@@ -1,7 +1,5 @@
-from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import joblib
 import numpy as np
@@ -20,8 +18,6 @@ app.add_middleware(
 model = joblib.load("model/plastic_risk_model.pkl")
 
 features = ["coastal_population", "gdp_per_capita", "mismanaged_waste_rate", "plastic_waste_kg_per_day"]
-
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
 class PredictionInput(BaseModel):
@@ -59,11 +55,3 @@ def get_waste_trends():
         "recycled_waste": recycled,
         "mismanaged_waste": mismanaged
     }
-
-
-@app.get("/")
-def serve_frontend():
-    index_file = FRONTEND_DIR / "index.html"
-    if index_file.exists():
-        return FileResponse(str(index_file))
-    return {"message": "Frontend not found. Run the frontend separately."}
